@@ -1059,5 +1059,45 @@
   }, true);
 })();
 </script>
+<button id="hz-switch" type="button" aria-haspopup="dialog" style="position:fixed;top:50%;right:0;z-index:1000;padding:.55rem;border-radius:.6rem 0 0 .6rem">Apps</button>
+<dialog id="hz-launcher" aria-labelledby="hz-title" style="margin:auto;padding:1.25rem;border-radius:1rem;max-width:90vw">
+  <h2 id="hz-title">Switch apps</h2>
+  <input type="search" aria-label="Find a Horizen app" placeholder="Find an app" autofocus>
+  <nav aria-label="Horizen apps"></nav>
+  <p role="status"></p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script>
+(() => {
+  const dialog = document.querySelector('#hz-launcher');
+  const input = dialog.querySelector('input');
+  const apps = { Search: 'https://horizensearch.com/', AI: 'https://ai.horizensearch.com/', Play: 'https://play.horizensearch.com/', Home: 'https://home.horizensearch.com/' };
+  function filter() {
+    const links = Object.entries(apps).filter(([name]) => name.toLowerCase().includes(input.value.trim().toLowerCase())).map(([name, url]) => {
+      const link = document.createElement('a');
+      link.href = url;
+      link.textContent = name;
+      link.style.cssText = 'display:block;padding:.6rem';
+      return link;
+    });
+    dialog.querySelector('nav').replaceChildren(...links);
+    dialog.querySelector('[role=status]').textContent = links.length ? '' : 'No matching apps';
+  }
+  function open() {
+    input.value = '';
+    filter();
+    dialog.showModal();
+    input.focus();
+  }
+  input.addEventListener('input', filter);
+  document.querySelector('#hz-switch').addEventListener('click', open);
+  document.addEventListener('keydown', event => {
+    if (!event.defaultPrevented && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      open();
+    }
+  });
+})();
+</script>
 </body>
 </html>
